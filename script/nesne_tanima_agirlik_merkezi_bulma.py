@@ -23,14 +23,19 @@ class Kamera():
         sinirlar,hiyerarsi = cv2.findContours(esiklenmis,cv2.RETR_LIST,
                                               cv2.CHAIN_APPROX_SIMPLE)
         cv2.drawContours(img2,sinirlar,-1,(0,255,0),5)
-        cnt = sinirlar[0]
-        M = cv2.moments(cnt)
-        cx = int(M['m10']/M['m00'])
-        cy = int(M['m01']/M['m00'])
-        cv2.circle(img2,(cx,cy),5,(0,0,255),-1)
+        if sinirlar:
+            cnt = max(sinirlar, key=cv2.contourArea)
+            M = cv2.moments(cnt)
+            if M['m00'] > 0:
+                cx = int(M['m10']/M['m00'])
+                cy = int(M['m01']/M['m00'])
+                cv2.circle(img2,(cx,cy),5,(0,0,255),-1)
 
-        
         cv2.imshow("Robot Kamerasi",img2)
         cv2.waitKey(1)
 
-Kamera()
+if __name__ == "__main__":
+    try:
+        Kamera()
+    except rospy.ROSInterruptException:
+        pass

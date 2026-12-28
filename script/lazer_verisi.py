@@ -17,10 +17,10 @@ class LazerVerisi():
         rospy.spin()
 
     def lazerCallback(self, mesaj):
-        sol_on = list(mesaj.ranges[0:9])
-        sag_on = list(mesaj.ranges[350:359])
-        on = sol_on + sag_on
-        min_on = min(on)
+        sol_on = list(mesaj.ranges[:10])
+        sag_on = list(mesaj.ranges[-10:])
+        on = [r for r in sol_on + sag_on if r >= mesaj.range_min]
+        min_on = min(on) if on else float('inf')
         print(min_on)
         if min_on < 1.0:
             self.hiz_mesaji.linear.x = 0.0
